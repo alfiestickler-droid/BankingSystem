@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Banking.Core
+namespace Banking.Core.Models
 {
     public class Customer
     {
