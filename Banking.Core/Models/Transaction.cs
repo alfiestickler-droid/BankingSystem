@@ -11,7 +11,7 @@ namespace Banking.Core.Models
         public string TransactionType { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Reference { get; set; } = string.Empty;
-        public DateTime OccuredAt { get; set; } = DateTime.UtcNow;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public Transaction(Guid accountId, string transactionType, decimal amount, string reference)
         {

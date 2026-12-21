@@ -22,14 +22,14 @@ namespace Banking.Core
             connection.Open();
 
             const string sqlAddCust = @"
-                  INSERT INTO Customers (Id, FullName, Email, DateCreated)
+                  INSERT INTO Customers (Id, FullName, Email, CreatedAt)
                   VALUES (@Id, @Name, @Email, @DateCreated);";
 
             using SqlCommand command = new SqlCommand(sqlAddCust, connection);
             command.Parameters.AddWithValue("@Id", customer.Id);
             command.Parameters.AddWithValue("@Name", customer.FullName);
             command.Parameters.AddWithValue("@Email", customer.Email);
-            command.Parameters.AddWithValue("@DateCreated", customer.DateCreated);
+            command.Parameters.AddWithValue("@DateCreated", customer.CreatedAt);
             command.ExecuteNonQuery();
         }
 
@@ -49,6 +49,43 @@ namespace Banking.Core
             command.Parameters.AddWithValue("@Balence", account.Balence);
             command.Parameters.AddWithValue("@CustId", account.CustomerId);
             command.ExecuteNonQuery();
+        }
+
+        public Customer? SearchCustomer(string customer)
+        {
+            Customer returnCustomer = null;
+
+            using SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            const string sqlSearchCustomer = @"
+                  SELECT Id, FullName, Email, CreatedAt
+                  FROM Customers
+                  WHERE FullName = @customer;";
+            using SqlCommand command = new SqlCommand(sqlSearchCustomer, connection);
+            command.Parameters.AddWithValue("@customer", customer);
+
+            using SqlDataReader reader = command.ExecuteReader();
+
+            if (reader.Read())
+            {
+                returnCustomer.Id = reader.GetGuid(0);
+                returnCustomer.FullName = reader.GetString(1);
+                returnCustomer.Email = reader.GetString(2);
+                returnCustomer.CreatedAt = reader.GetDateTime(3);
+            }
+
+            if(returnCustomer == null)
+            {
+                return null;
+            }
+            else
+            {
+                return returnCustomer;
+            }
+
+            
+            
         }
 
         public void TransferFunds(Guid fromAcctId, Guid toAcctId, decimal amount, string reference)
@@ -117,7 +154,7 @@ namespace Banking.Core
                 commandOutData.Parameters.AddWithValue("@TransType", transferOut.TransactionType);
                 commandOutData.Parameters.AddWithValue("@Amount", transferOut.Amount);
                 commandOutData.Parameters.AddWithValue("@Reference", transferOut.Reference);
-                commandOutData.Parameters.AddWithValue("@CreatedAt", transferOut.OccuredAt);
+                commandOutData.Parameters.AddWithValue("@CreatedAt", transferOut.CreatedAt);
                 commandOutData.ExecuteNonQuery();
 
                 const string sqlTransferInData = @"
@@ -130,7 +167,7 @@ namespace Banking.Core
                 commandInData.Parameters.AddWithValue("@TransType", transferIn.TransactionType);
                 commandInData.Parameters.AddWithValue("@Amount", transferIn.Amount);
                 commandInData.Parameters.AddWithValue("@Reference", transferIn.Reference);
-                commandInData.Parameters.AddWithValue("@CreatedAt", transferIn.OccuredAt);
+                commandInData.Parameters.AddWithValue("@CreatedAt", transferIn.CreatedAt);
                 commandInData.ExecuteNonQuery();
 
                 transaction.Commit();

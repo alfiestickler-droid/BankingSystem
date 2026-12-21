@@ -1,8 +1,10 @@
 ﻿using Banking.Core;
+using Banking.Core.Models;
 using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices.Marshalling;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace Banking.Tests
@@ -21,6 +23,18 @@ namespace Banking.Tests
 
             CreateTestDatabaseAndTables();
             _bank = new BankingRepository(_connectionString);
+        }
+
+        [Fact]
+        public void CreateNewCustomer_SearchCustomer_CreatethenSearchforCustomer()
+        {
+            Customer customer = new Customer("Kevin Jimanez", "kjim25@gmail.com");
+
+            _bank.AddCustomer(customer);
+            var customerSearchResult = _bank.SearchCustomer("Kevin Jimanez");
+
+            Assert.Equal("Kevin Jimanez", customerSearchResult.FullName);
+            Assert.Equal("kjim25@gmail.com", customerSearchResult.Email);
         }
 
         private void CreateTestDatabaseAndTables()
@@ -45,18 +59,6 @@ namespace Banking.Tests
                       PRIMARY KEY CLUSTERED ([Id] ASC)
                       );
 
-                      CREATE TABLE [dbo].[Transactions] (
-                      [Id]              UNIQUEIDENTIFIER NOT NULL,
-                      [AccountId]       UNIQUEIDENTIFIER NOT NULL,
-                      [TransactionType] NVARCHAR (20)    NOT NULL,
-                      [Amount]          DECIMAL (18, 2)  NOT NULL,
-                      [Reference]       NVARCHAR (100)   NOT NULL,
-                      [CreatedAt]       DATETIME2 (7)    NOT NULL,
-                      PRIMARY KEY CLUSTERED ([Id] ASC),
-                      FOREIGN KEY ([AccountId]) REFERENCES [dbo].[Accounts] ([Id]),
-                      CHECK ([Amount]>(0))
-                      );
-
                       CREATE TABLE [dbo].[Accounts] (
                       [Id]            UNIQUEIDENTIFIER NOT NULL,
                       [AccountNumber] NVARCHAR (20)    NOT NULL,
@@ -66,11 +68,33 @@ namespace Banking.Tests
                       PRIMARY KEY CLUSTERED ([Id] ASC),
                       FOREIGN KEY ([CustomerId]) REFERENCES [dbo].[Customers] ([Id]),
                       CHECK ([Balance]>=(0))
+                      );
+
+                      CREATE TABLE[dbo].[Transactions] (
+                      [Id]              UNIQUEIDENTIFIER NOT NULL,
+                      [AccountId] UNIQUEIDENTIFIER NOT NULL,
+                      [TransactionType] NVARCHAR(20)    NOT NULL,
+                      [Amount]          DECIMAL(18, 2)  NOT NULL,
+                      [Reference]       NVARCHAR(100)   NOT NULL,
+                      [CreatedAt]       DATETIME2(7)    NOT NULL,
+                      PRIMARY KEY CLUSTERED([Id] ASC),
+                      FOREIGN KEY([AccountId]) REFERENCES[dbo].[Accounts]([Id]),
+                      CHECK([Amount] > (0))
                       );";
 
                 using SqlCommand commandTables = new SqlCommand(sqlTestTables, connection);
                 commandTables.ExecuteNonQuery();
             }
+        }
+
+        public void Dispose()
+        {
+            const string masterConnection = "Server=(localdb)\\mssqllocaldb;Database=master;Trusted_Connection=True;TrustServerCertificate=True;";
+            using SqlConnection connection = new SqlConnection(masterConnection);
+            connection.Open();
+
+            using SqlCommand command = new SqlCommand($"ALTER DATABASE [{_dbname}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{_dbname}]", connection);
+            command.ExecuteNonQuery();
         }
     }
 }
