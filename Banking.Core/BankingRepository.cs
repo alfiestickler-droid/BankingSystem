@@ -55,7 +55,7 @@ namespace Banking.Core
                     Id = reader.GetGuid(0),
                     FullName = reader.GetString(1),
                     Email = reader.GetString(2),
-                    CreatedAt = reader.GetDateTime(3),
+                    CreatedAt = reader.GetDateTime(3)
                 };
             }
 
@@ -81,7 +81,102 @@ namespace Banking.Core
             command.ExecuteNonQuery();
         }
 
-        
+        public List<Accounts> SearchAccountByCustomerId(Guid custId)
+        {
+            List<Accounts> SearchResults = new List<Accounts>();
+
+            using SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            const string sqlSearchByNumber = @"
+                  SELECT (Id, AccountNumber, AccountType, Balence, CustomerId)
+                  FROM Accounts
+                  WHERE CustomerId = @Id
+                  ORDER BY Account Number ASC;";
+
+            SqlCommand command = new SqlCommand(sqlSearchByNumber, connection);
+            command.Parameters.AddWithValue("@Id", custId);
+
+            using SqlDataReader reader = command.ExecuteReader();
+
+            while(reader.Read())
+            {
+                SearchResults.Add(new Accounts
+                {
+                    Id = reader.GetGuid(0),
+                    AccountNumber = reader.GetString(1),
+                    AccountType = reader.GetString(2),
+                    Balence = reader.GetDecimal(3),
+                    CustomerId = reader.GetGuid(4)
+                });
+            }
+
+            return SearchResults;
+        }
+
+        public List<Accounts> SearchAccountsByType(string accountType)
+        {
+            List<Accounts> searchResults = new List<Accounts>();
+
+            SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            const string sqlSearchByAcctType = @"
+                  SELECT (Id, AccountNumber, AccountType, Balence, CustomerId)
+                  FROM Accounts
+                  WHERE Account Type = @accountType
+                  ORDER BY AccountNumber ASC;";
+
+            SqlCommand command = new SqlCommand(sqlSearchByAcctType, connection);
+            command.Parameters.AddWithValue("@accountType", accountType);
+
+            SqlDataReader reader = command.ExecuteReader();
+
+            while(reader.Read())
+            {
+                searchResults.Add(new Accounts
+                {
+                    Id = reader.GetGuid(0),
+                    AccountNumber = reader.GetString(1),
+                    AccountType = reader.GetString(2),
+                    Balence = reader.GetDecimal(3),
+                    CustomerId = reader.GetGuid(4)
+                });
+            }
+            return searchResults;
+        }
+
+        public List<Accounts> SearchAccountByNumber(string number)
+        {
+            List<Accounts> searchResults = new List<Accounts>();
+
+            SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            const string sqlSearchByCustId = @"
+                  SELECT (Id, AccountNumber, AccountType, Balence, CustomerId)
+                  FROM Accounts
+                  WHERE AccountNumber = @number
+                  ORDER BY AccountNumber ASC;";
+
+            SqlCommand command = new SqlCommand(sqlSearchByCustId, connection);
+            command.Parameters.AddWithValue("@number", number);
+
+            SqlDataReader reader = command.ExecuteReader();
+
+            while (reader.Read())
+            {
+                searchResults.Add(new Accounts
+                {
+                    Id= reader.GetGuid(0),
+                    AccountNumber = reader.GetString(1),
+                    AccountType = reader.GetString(2),
+                    Balence = reader.GetDecimal(3),
+                    CustomerId = reader.GetGuid(4)
+                });
+            }
+            return searchResults;
+        }
 
         public void TransferFunds(Guid fromAcctId, Guid toAcctId, decimal amount, string reference)
         {

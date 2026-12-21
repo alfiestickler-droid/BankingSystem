@@ -31,10 +31,31 @@ namespace Banking.Tests
             Customer customer = new Customer("Kevin Jimanez", "kjim25@gmail.com");
 
             _bank.AddCustomer(customer);
-            var customerSearchResult = _bank.SearchCustomer("Kevin Jimanez");
+            Customer? customerSearchResult = _bank.SearchCustomer("Kevin Jimanez");
 
             Assert.Equal("Kevin Jimanez", customerSearchResult.FullName);
             Assert.Equal("kjim25@gmail.com", customerSearchResult.Email);
+        }
+
+        [Fact]
+        public void CreateNewAccounts_SearchBy_AccountType_AccountNumber_CustomerId()
+        {
+            Customer customer = new Customer("Kevin Jimanez", "kjim25@gmail.com");
+            Accounts currentaccount = new Accounts("KnJz001", "Current", 1243.54m, customer.Id);
+            Accounts savingaccount = new Accounts("KnJz002", "Saving", 20423.42m, customer.Id);
+
+            _bank.AddCustomer(customer);
+            _bank.OpenAccount(currentaccount);
+            _bank.OpenAccount(savingaccount);
+
+            List<Accounts> byType = _bank.SearchAccountsByType("Current");
+            List<Accounts> byNumber = _bank.SearchAccountByNumber("KnJz001");
+            List<Accounts> byId = _bank.SearchAccountByCustomerId(customer.Id);
+
+            Assert.Equal("KnJz001", byType[0].AccountNumber);
+            Assert.Equal(1243.54m, byNumber[0].Balence);
+            Assert.Equal("KnJz001", byId[0].AccountNumber);
+            Assert.Equal("KnJz002", byId[1].AccountNumber);
         }
 
         private void CreateTestDatabaseAndTables()
