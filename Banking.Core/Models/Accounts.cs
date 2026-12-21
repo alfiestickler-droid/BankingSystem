@@ -9,16 +9,16 @@ namespace Banking.Core.Models
         public Guid Id { get; set; } = Guid.NewGuid();
         public string AccountNumber { get; set; } = string.Empty;
         public string AccountType { get; set; } = string.Empty;
-        public Decimal Balence { get; set; }
+        public Decimal Balance { get; set; }
         public Guid CustomerId { get; set; }
 
         public Accounts() { }
 
-        public Accounts(string accountNumber, string accountType, Decimal balence, Guid customerId)
+        public Accounts(string accountNumber, string accountType, Decimal balance, Guid customerId)
         {
             AccountNumber = accountNumber;
             AccountType = accountType;
-            Balence = balence;
+            Balance = balance;
             CustomerId = customerId;
         }
     }

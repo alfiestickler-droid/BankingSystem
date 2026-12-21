@@ -53,7 +53,7 @@ namespace Banking.Tests
             List<Accounts> byId = _bank.SearchAccountByCustomerId(customer.Id);
 
             Assert.Equal("KnJz001", byType[0].AccountNumber);
-            Assert.Equal(1243.54m, byNumber[0].Balence);
+            Assert.Equal(1243.54m, byNumber[0].Balance);
             Assert.Equal("KnJz001", byId[0].AccountNumber);
             Assert.Equal("KnJz002", byId[1].AccountNumber);
         }

@@ -69,14 +69,14 @@ namespace Banking.Core
             connection.Open();
 
             const string sqlOpenAcct = @"
-                  INSERT INTO Accounts (Id, AccountNumber, AccountType, Balence, CustomerId)
-                  VALUES (@Id, @AcctNum, @AcctType, @Balence, @CustId);";
+                  INSERT INTO Accounts (Id, AccountNumber, AccountType, Balance, CustomerId)
+                  VALUES (@Id, @AcctNum, @AcctType, @Balance, @CustId);";
 
             using SqlCommand command = new SqlCommand( sqlOpenAcct, connection);
             command.Parameters.AddWithValue("@Id", account.Id);
             command.Parameters.AddWithValue("@AcctNum", account.AccountNumber);
             command.Parameters.AddWithValue("@AcctType", account.AccountType);
-            command.Parameters.AddWithValue("@Balence", account.Balence);
+            command.Parameters.AddWithValue("@Balance", account.Balance);
             command.Parameters.AddWithValue("@CustId", account.CustomerId);
             command.ExecuteNonQuery();
         }
@@ -89,10 +89,10 @@ namespace Banking.Core
             connection.Open();
 
             const string sqlSearchByNumber = @"
-                  SELECT (Id, AccountNumber, AccountType, Balence, CustomerId)
+                  SELECT Id, AccountNumber, AccountType, Balance, CustomerId
                   FROM Accounts
                   WHERE CustomerId = @Id
-                  ORDER BY Account Number ASC;";
+                  ORDER BY AccountNumber ASC;";
 
             SqlCommand command = new SqlCommand(sqlSearchByNumber, connection);
             command.Parameters.AddWithValue("@Id", custId);
@@ -106,7 +106,7 @@ namespace Banking.Core
                     Id = reader.GetGuid(0),
                     AccountNumber = reader.GetString(1),
                     AccountType = reader.GetString(2),
-                    Balence = reader.GetDecimal(3),
+                    Balance = reader.GetDecimal(3),
                     CustomerId = reader.GetGuid(4)
                 });
             }
@@ -122,9 +122,9 @@ namespace Banking.Core
             connection.Open();
 
             const string sqlSearchByAcctType = @"
-                  SELECT (Id, AccountNumber, AccountType, Balence, CustomerId)
+                  SELECT Id, AccountNumber, AccountType, Balance, CustomerId
                   FROM Accounts
-                  WHERE Account Type = @accountType
+                  WHERE AccountType = @accountType
                   ORDER BY AccountNumber ASC;";
 
             SqlCommand command = new SqlCommand(sqlSearchByAcctType, connection);
@@ -139,7 +139,7 @@ namespace Banking.Core
                     Id = reader.GetGuid(0),
                     AccountNumber = reader.GetString(1),
                     AccountType = reader.GetString(2),
-                    Balence = reader.GetDecimal(3),
+                    Balance = reader.GetDecimal(3),
                     CustomerId = reader.GetGuid(4)
                 });
             }
@@ -154,7 +154,7 @@ namespace Banking.Core
             connection.Open();
 
             const string sqlSearchByCustId = @"
-                  SELECT (Id, AccountNumber, AccountType, Balence, CustomerId)
+                  SELECT Id, AccountNumber, AccountType, Balance, CustomerId
                   FROM Accounts
                   WHERE AccountNumber = @number
                   ORDER BY AccountNumber ASC;";
@@ -171,7 +171,7 @@ namespace Banking.Core
                     Id= reader.GetGuid(0),
                     AccountNumber = reader.GetString(1),
                     AccountType = reader.GetString(2),
-                    Balence = reader.GetDecimal(3),
+                    Balance = reader.GetDecimal(3),
                     CustomerId = reader.GetGuid(4)
                 });
             }
@@ -200,7 +200,7 @@ namespace Banking.Core
                 }
 
                 const string sqlCheckFunds = @"
-                      SELECT Balence
+                      SELECT Balance
                       FROM Account
                       WHERE CustomerId = @fromAcctId;";
                 using SqlCommand commandCheck = new SqlCommand(sqlCheckFunds, connection);
@@ -213,7 +213,7 @@ namespace Banking.Core
 
                 const string sqlTransferOut = @"
                       UPDATE Accounts
-                      SET Balence = Balence - @amount
+                      SET Balence = Balance - @amount
                       WHERE CustomerId = @fromAcct;";
 
                 using SqlCommand commandOut = new SqlCommand( sqlTransferOut, connection);
@@ -223,7 +223,7 @@ namespace Banking.Core
 
                 const string sqlTransferIn = @"
                       UPDATE Accounts
-                      SET Balence = Balence + @amount
+                      SET Balence = Balance + @amount
                       WHERE CustomerId = @toAcct;";
 
                 using SqlCommand commandIn = new SqlCommand(sqlTransferIn, connection);
