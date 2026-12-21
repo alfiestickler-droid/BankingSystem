@@ -33,6 +33,36 @@ namespace Banking.Core
             command.ExecuteNonQuery();
         }
 
+        public Customer? SearchCustomer(string customer)
+        {
+
+            using SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            const string sqlSearchCustomer = @"
+                  SELECT Id, FullName, Email, CreatedAt
+                  FROM Customers
+                  WHERE FullName = @customer;";
+            using SqlCommand command = new SqlCommand(sqlSearchCustomer, connection);
+            command.Parameters.AddWithValue("@customer", customer);
+
+            using SqlDataReader reader = command.ExecuteReader();
+
+            if (reader.Read())
+            {
+                return new Customer
+                {
+                    Id = reader.GetGuid(0),
+                    FullName = reader.GetString(1),
+                    Email = reader.GetString(2),
+                    CreatedAt = reader.GetDateTime(3),
+                };
+            }
+
+            return null;
+
+        }
+
         public void OpenAccount(Accounts account)
         {
             using SqlConnection connection = new SqlConnection(_connectionString);
@@ -51,42 +81,7 @@ namespace Banking.Core
             command.ExecuteNonQuery();
         }
 
-        public Customer? SearchCustomer(string customer)
-        {
-            Customer returnCustomer = null;
-
-            using SqlConnection connection = new SqlConnection(_connectionString);
-            connection.Open();
-
-            const string sqlSearchCustomer = @"
-                  SELECT Id, FullName, Email, CreatedAt
-                  FROM Customers
-                  WHERE FullName = @customer;";
-            using SqlCommand command = new SqlCommand(sqlSearchCustomer, connection);
-            command.Parameters.AddWithValue("@customer", customer);
-
-            using SqlDataReader reader = command.ExecuteReader();
-
-            if (reader.Read())
-            {
-                returnCustomer.Id = reader.GetGuid(0);
-                returnCustomer.FullName = reader.GetString(1);
-                returnCustomer.Email = reader.GetString(2);
-                returnCustomer.CreatedAt = reader.GetDateTime(3);
-            }
-
-            if(returnCustomer == null)
-            {
-                return null;
-            }
-            else
-            {
-                return returnCustomer;
-            }
-
-            
-            
-        }
+        
 
         public void TransferFunds(Guid fromAcctId, Guid toAcctId, decimal amount, string reference)
         {

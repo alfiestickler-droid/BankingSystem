@@ -12,5 +12,6 @@ namespace Banking.Core.Models
         public Decimal Balence { get; set; }
         public Guid CustomerId { get; set; }
 
+        public Accounts() { }
     }
 }

@@ -13,6 +13,8 @@ namespace Banking.Core.Models
         public string Reference { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+        public Transaction() { }
+
         public Transaction(Guid accountId, string transactionType, decimal amount, string reference)
         {
             AccountId = accountId;
