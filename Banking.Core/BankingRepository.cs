@@ -283,7 +283,45 @@ namespace Banking.Core
             }
         }
 
+        public List<Transaction> GetPast30DaysTransactions(Guid accountId)
+        {
 
+            List<Transaction> result = new List<Transaction>();
+
+            SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            bool accountValid = CheckAccountExsists(accountId, connection);
+            if (!accountValid)
+            {
+                throw new InvalidOperationException($"Could not find account {accountId}");
+            }
+
+            const string sql30Days = @"
+                         SELECT Id, AccountId, TransactionType, Amount, Reference, CreatedAt
+                         FROM Transaction
+                         WHERE AccountId = @accountId AND CreatedAt >= @30Days
+                         ORDER BY CreatedAt DESC;";
+            SqlCommand command = new SqlCommand(sql30Days, connection);
+            command.Parameters.AddWithValue("@accountId", accountId);
+            command.Parameters.AddWithValue("@30Days", DateTime.UtcNow.AddDays(-30));
+            
+            SqlDataReader reader = command.ExecuteReader();
+
+            while(reader.Read())
+            {
+                result.Add(new Transaction
+                {
+                    Id = reader.GetGuid(0),
+                    AccountId = reader.GetGuid(1),
+                    TransactionType = reader.GetString(2),
+                    Amount = reader.GetDecimal(3),
+                    Reference = reader.GetString(4),
+                    CreatedAt = reader.GetDateTime(5)
+                });
+            }
+            return result;
+        }
 
         public bool CheckAccountExsists(Guid account, SqlConnection connection, SqlTransaction? transaction = null)
         {

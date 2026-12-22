@@ -3,9 +3,11 @@ using Banking.Core.Models;
 using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Runtime.InteropServices.Marshalling;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Transactions;
 
 namespace Banking.Tests
 {
@@ -107,6 +109,40 @@ namespace Banking.Tests
             _bank.OpenAccount(currentaccount1);
 
             Assert.Throws<ArgumentException>(() => _bank.TransferFunds(currentaccount1.Id, currentaccount1.Id, 100.00m, "Gift"));
+        }
+
+        [Fact]
+        public void Get30DaysTransactions_transactionsIn30Days_transactionsOutside30DaysDont()
+        {
+            Customer customer1 = new Customer("Kevin Jimanez", "kjim25@gmail.com");
+            Customer customer2 = new Customer("Kaine Applegate", "kapp84@gmail.com");
+            Accounts currentaccount1 = new Accounts("KnJz001", "Current", 2000.00m, customer1.Id);
+            Accounts currentaccount2 = new Accounts("KeAe001", "Current", 1000.00m, customer2.Id);
+
+            _bank.AddCustomer(customer1);
+            _bank.OpenAccount(currentaccount1);
+            _bank.TransferFunds(currentaccount1.Id, currentaccount2.Id, 100.00m, "Gift");
+            _bank.TransferFunds(currentaccount2.Id, currentaccount1.Id, 500.00m, "Expense");
+
+
+            using SqlConnection connection = new SqlConnection(_connectionString);
+
+            const string sqlnewTransactionOutside30Days = @"
+                      INSERT INTO Transactions (Id, AccountId, TransactionType, Amount, Reference, CreatedAt)
+                      VALUES (@Id, @AcctId, @TransType, @Amount, @Reference, @CreatedAt);";
+
+            using SqlCommand command = new SqlCommand(sqlnewTransactionOutside30Days, connection);
+            command.Parameters.AddWithValue("@Id", Guid.NewGuid());
+            command.Parameters.AddWithValue("@AcctId", currentaccount1.Id);
+            command.Parameters.AddWithValue("@TransType", "TransferOut");
+            command.Parameters.AddWithValue("@Amount", 400.00m);
+            command.Parameters.AddWithValue("@Reference", "Even");
+            command.Parameters.AddWithValue("@CreatedAt", DateTime.UtcNow.AddDays(-40));
+            command.ExecuteNonQuery();
+
+            List<Core.Models.Transaction> result = _bank.GetPast30DaysTransactions(currentaccount1.Id);
+
+            Assert.Equal(2, result.Count);
         }
 
         private void CreateTestDatabaseAndTables()
