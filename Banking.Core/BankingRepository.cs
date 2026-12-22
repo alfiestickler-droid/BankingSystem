@@ -180,6 +180,12 @@ namespace Banking.Core
 
         public void TransferFunds(Guid fromAcctId, Guid toAcctId, decimal amount, string reference)
         {
+            if (amount <= 0)
+                throw new ArgumentOutOfRangeException(nameof(amount), "Transfer amount must be greater than zero.");
+
+            if (fromAcctId == toAcctId)
+                throw new ArgumentException("Source and destination accounts cannot be the same.");
+
             using SqlConnection connection = new SqlConnection(_connectionString);
             connection.Open();
 
@@ -206,7 +212,7 @@ namespace Banking.Core
                 using SqlCommand commandCheck = new SqlCommand(sqlCheckFunds, connection, transaction);
                 commandCheck.Parameters.AddWithValue("@fromAcctId", fromAcctId);
                 object? checkResult = commandCheck.ExecuteScalar();
-                if (checkResult == null || Convert.ToInt32(checkResult) < amount)
+                if (checkResult == null || Convert.ToDecimal(checkResult) < amount)
                 {
                     throw new InvalidOperationException($"Account {fromAcctId} Either doesn't exsist or has a balence below {amount:C} (transfer amount)");
                 }
@@ -217,19 +223,27 @@ namespace Banking.Core
                       WHERE Id = @fromAcct;";
 
                 using SqlCommand commandOut = new SqlCommand( sqlTransferOut, connection, transaction);
-                commandOut.Parameters.AddWithValue("@amount", amount);
+                
                 commandOut.Parameters.AddWithValue("@fromAcct", fromAcctId);
+                SqlParameter amountParameter = commandOut.Parameters.Add("@amount", System.Data.SqlDbType.Decimal);
+                amountParameter.Precision = 18;
+                amountParameter.Scale = 2;
+                amountParameter.Value = amount;
                 commandOut.ExecuteNonQuery();
 
                 const string sqlTransferIn = @"
                       UPDATE Accounts
-                      SET Balence = Balance + @amount2
+                      SET Balance = Balance + @amount2
                       WHERE Id = @toAcct;";
 
                 using SqlCommand commandIn = new SqlCommand(sqlTransferIn, connection, transaction);
-                commandOut.Parameters.AddWithValue("@amount2", amount);
-                commandOut.Parameters.AddWithValue("@toAcct", toAcctId);
-                commandOut.ExecuteNonQuery();
+                
+                commandIn.Parameters.AddWithValue("@toAcct", toAcctId);
+                SqlParameter amountParameter2 = commandIn.Parameters.Add("@amount2", System.Data.SqlDbType.Decimal);
+                amountParameter2.Precision = 18;
+                amountParameter2.Scale = 2;
+                amountParameter2.Value = amount;
+                commandIn.ExecuteNonQuery();
 
                 Transaction transferOut = new Transaction(fromAcctId, "Transfer Out", amount, reference);
                 Transaction transferIn = new Transaction(toAcctId, "Transfer In", amount, reference);
