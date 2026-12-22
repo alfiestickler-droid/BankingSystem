@@ -81,6 +81,34 @@ namespace Banking.Tests
 
         }
 
+        [Fact]
+        public void TransferFunds_Fail_NegitiveAmount()
+        {
+            Customer customer1 = new Customer("Kevin Jimanez", "kjim25@gmail.com");
+            Customer customer2 = new Customer("Kaine Applegate", "kapp84@gmail.com");
+            Accounts currentaccount1 = new Accounts("KnJz001", "Current", 2000.00m, customer1.Id);
+            Accounts currentaccount2 = new Accounts("KeAe001", "Current", 1000.00m, customer2.Id);
+
+            _bank.AddCustomer(customer1);
+            _bank.AddCustomer(customer2);
+            _bank.OpenAccount(currentaccount1);
+            _bank.OpenAccount(currentaccount2);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => _bank.TransferFunds(currentaccount1.Id, currentaccount2.Id, -100.00m, "Gift"));
+        }
+
+        [Fact]
+        public void TransferFunds_Fails_SameAccount()
+        {
+            Customer customer1 = new Customer("Kevin Jimanez", "kjim25@gmail.com");
+            Accounts currentaccount1 = new Accounts("KnJz001", "Current", 2000.00m, customer1.Id);
+
+            _bank.AddCustomer(customer1);
+            _bank.OpenAccount(currentaccount1);
+
+            Assert.Throws<ArgumentException>(() => _bank.TransferFunds(currentaccount1.Id, currentaccount1.Id, 100.00m, "Gift"));
+        }
+
         private void CreateTestDatabaseAndTables()
         {
             const string masterConnection = "Server=(localdb)\\mssqllocaldb;Database=master;Trusted_Connection=True;TrustServerCertificate=True;";

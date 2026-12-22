@@ -283,6 +283,8 @@ namespace Banking.Core
             }
         }
 
+
+
         public bool CheckAccountExsists(Guid account, SqlConnection connection, SqlTransaction? transaction = null)
         {
             
