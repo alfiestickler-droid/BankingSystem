@@ -323,6 +323,36 @@ namespace Banking.Core
             return result;
         }
 
+        public void GetCustomerFinancialSummary(Guid customer)
+        {
+            SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            const string sqlCustomerSummary = @"
+                  WITH AccountTotals AS (
+                  SELECT CustomerId, SUM(Balance) AS TotalBalance
+                  FROM Accounts
+                  GROUP BY CustomerId
+                  ),
+
+                  TransactionTotals AS (
+                  SELECT a.CustomerId,
+                         SUM(CASE WHEN t.TransactionType IN ('Deposit', 'TransferIn') THEN t.Amount ELSE 0 END) AS TotalIncome,
+                         SUM(CASE WHEN t.TransactionType IN ('Withdraw', 'TransferOut') THEN t.Amount ELSE 0 END) AS TotalOutgoing
+                         FROM Accounts a
+                         INNER JOIN Transactions t ON a.Id = t.AccountId
+                         GROUP BY a.CustomerId
+                  )
+                  SELECT c.FullName AS CustomerName,
+                         ISNULL(tt.TotalIncome, 0.00) AS TotalIncome,
+                         ISNULL(tt.TotalOutgoing, 0.00) AS TotalOutgoing,
+                         ISNULL(at.TotalBalance, 0.00) AS TotalBalance
+                  FROM Customers c
+                  LEFT JOIN AccountTotals at ON c.Id = at.CustomerId
+                  LEFT JOIN TransactionTotals tt ON c.Id = tt.CustomerId
+                  ORDER BY c.FullName;";
+        }
+
         public bool CheckAccountExsists(Guid account, SqlConnection connection, SqlTransaction? transaction = null)
         {
             
