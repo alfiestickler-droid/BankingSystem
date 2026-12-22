@@ -72,11 +72,12 @@ namespace Banking.Tests
             _bank.OpenAccount(currentaccount2);
 
             _bank.TransferFunds(currentaccount1.Id, currentaccount2.Id, 100.00m, "Gift");
+            Accounts fromAcct = _bank.SearchAccountByNumber("KnJz001")[0];
+            Accounts toAcct = _bank.SearchAccountByNumber("KeAe001")[0];
 
-            
 
-            Assert.Equal(1900.00m, currentaccount1.Balance);
-            Assert.Equal(1100.00m, currentaccount2.Balance);
+            Assert.Equal(1900.00m, fromAcct.Balance);
+            Assert.Equal(1100.00m, toAcct.Balance);
 
         }
 
