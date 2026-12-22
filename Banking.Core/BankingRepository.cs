@@ -338,8 +338,8 @@ namespace Banking.Core
 
                   TransactionTotals AS (
                   SELECT a.CustomerId,
-                         SUM(CASE WHEN t.TransactionType IN ('Deposit', 'TransferIn') THEN t.Amount ELSE 0 END) AS TotalIncome,
-                         SUM(CASE WHEN t.TransactionType IN ('Withdraw', 'TransferOut') THEN t.Amount ELSE 0 END) AS TotalOutgoing
+                         SUM(CASE WHEN t.TransactionType IN ('Deposit', 'Transfer In') THEN t.Amount ELSE 0 END) AS TotalIncome,
+                         SUM(CASE WHEN t.TransactionType IN ('Withdraw', 'Transfer Out') THEN t.Amount ELSE 0 END) AS TotalOutgoing
                          FROM Accounts a
                          INNER JOIN Transactions t ON a.Id = t.AccountId
                          WHERE a.CustomerId = @CustomerId
