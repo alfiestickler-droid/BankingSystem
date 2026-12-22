@@ -58,6 +58,26 @@ namespace Banking.Tests
             Assert.Equal("KnJz002", byId[1].AccountNumber);
         }
 
+        [Fact]
+        public void TransferFunds()
+        {
+            Customer customer1 = new Customer("Kevin Jimanez", "kjim25@gmail.com");
+            Customer customer2 = new Customer("Kaine Applegate", "kapp84@gmail.com");
+            Accounts currentaccount1 = new Accounts("KnJz001", "Current", 2000.00m, customer1.Id);
+            Accounts currentaccount2 = new Accounts("KeAe001", "Current", 1000.00m, customer2.Id);
+
+            _bank.AddCustomer(customer1);
+            _bank.AddCustomer(customer2);
+            _bank.OpenAccount(currentaccount1);
+            _bank.OpenAccount(currentaccount2);
+
+            _bank.TransferFunds(currentaccount1.Id, currentaccount2.Id, 100.00m, "Gift");
+
+            Assert.Equal(1900.00m, currentaccount1.Balance);
+            Assert.Equal(1100.00m, currentaccount2.Balance);
+
+        }
+
         private void CreateTestDatabaseAndTables()
         {
             const string masterConnection = "Server=(localdb)\\mssqllocaldb;Database=master;Trusted_Connection=True;TrustServerCertificate=True;";

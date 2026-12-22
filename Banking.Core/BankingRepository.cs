@@ -183,17 +183,17 @@ namespace Banking.Core
             using SqlConnection connection = new SqlConnection(_connectionString);
             connection.Open();
 
-            SqlTransaction transaction = connection.BeginTransaction();
+            using SqlTransaction transaction = connection.BeginTransaction();
 
             try
             {
-                bool fromAcctCheck = CheckAccountExsists(fromAcctId);
+                bool fromAcctCheck = CheckAccountExsists(fromAcctId, connection, transaction);
                 if (!fromAcctCheck)
                 {
                     throw new InvalidOperationException($"Can't find account {fromAcctId} to send money from");
                 }
 
-                bool toAcctCheck = CheckAccountExsists(toAcctId);
+                bool toAcctCheck = CheckAccountExsists(toAcctId, connection, transaction);
                 if (!toAcctCheck)
                 {
                     throw new InvalidOperationException($"Can't find account {toAcctId} to send money to");
@@ -201,9 +201,9 @@ namespace Banking.Core
 
                 const string sqlCheckFunds = @"
                       SELECT Balance
-                      FROM Account
-                      WHERE CustomerId = @fromAcctId;";
-                using SqlCommand commandCheck = new SqlCommand(sqlCheckFunds, connection);
+                      FROM Accounts
+                      WHERE Id = @fromAcctId;";
+                using SqlCommand commandCheck = new SqlCommand(sqlCheckFunds, connection, transaction);
                 commandCheck.Parameters.AddWithValue("@fromAcctId", fromAcctId);
                 object? checkResult = commandCheck.ExecuteScalar();
                 if (checkResult == null || Convert.ToInt32(checkResult) < amount)
@@ -213,21 +213,21 @@ namespace Banking.Core
 
                 const string sqlTransferOut = @"
                       UPDATE Accounts
-                      SET Balence = Balance - @amount
-                      WHERE CustomerId = @fromAcct;";
+                      SET Balance = Balance - @amount
+                      WHERE Id = @fromAcct;";
 
-                using SqlCommand commandOut = new SqlCommand( sqlTransferOut, connection);
+                using SqlCommand commandOut = new SqlCommand( sqlTransferOut, connection, transaction);
                 commandOut.Parameters.AddWithValue("@amount", amount);
                 commandOut.Parameters.AddWithValue("@fromAcct", fromAcctId);
                 commandOut.ExecuteNonQuery();
 
                 const string sqlTransferIn = @"
                       UPDATE Accounts
-                      SET Balence = Balance + @amount
-                      WHERE CustomerId = @toAcct;";
+                      SET Balence = Balance + @amount2
+                      WHERE Id = @toAcct;";
 
-                using SqlCommand commandIn = new SqlCommand(sqlTransferIn, connection);
-                commandOut.Parameters.AddWithValue("@amount", amount);
+                using SqlCommand commandIn = new SqlCommand(sqlTransferIn, connection, transaction);
+                commandOut.Parameters.AddWithValue("@amount2", amount);
                 commandOut.Parameters.AddWithValue("@toAcct", toAcctId);
                 commandOut.ExecuteNonQuery();
 
@@ -238,7 +238,7 @@ namespace Banking.Core
                       INSERT INTO Transactions (Id, AccountId, TransactionType, Amount, Reference, CreatedAt)
                       VALUES (@Id, @AcctId, @TransType, @Amount, @Reference, @CreatedAt);";
 
-                using SqlCommand commandOutData = new SqlCommand(sqlTransferOutData, connection);
+                using SqlCommand commandOutData = new SqlCommand(sqlTransferOutData, connection, transaction);
                 commandOutData.Parameters.AddWithValue("@Id", transferOut.Id);
                 commandOutData.Parameters.AddWithValue("@AcctId", transferOut.AccountId);
                 commandOutData.Parameters.AddWithValue("@TransType", transferOut.TransactionType);
@@ -251,7 +251,7 @@ namespace Banking.Core
                       INSERT INTO Transactions (Id, AccountId, TransactionType, Amount, Reference, CreatedAt)
                       VALUES (@Id, @AcctId, @TransType, @Amount, @Reference, @CreatedAt);";
 
-                using SqlCommand commandInData = new SqlCommand(sqlTransferInData, connection);
+                using SqlCommand commandInData = new SqlCommand(sqlTransferInData, connection, transaction);
                 commandInData.Parameters.AddWithValue("@Id", transferIn.Id);
                 commandInData.Parameters.AddWithValue("@AcctId", transferIn.AccountId);
                 commandInData.Parameters.AddWithValue("@TransType", transferIn.TransactionType);
@@ -269,17 +269,16 @@ namespace Banking.Core
             }
         }
 
-        public bool CheckAccountExsists(Guid account)
+        public bool CheckAccountExsists(Guid account, SqlConnection connection, SqlTransaction? transaction = null)
         {
-            using SqlConnection connection = new SqlConnection(_connectionString);
-            connection.Open();
+            
 
             const string sqlCheckAcct = @"
-                  SELECT FullName
-                  FROM Customer
+                  SELECT AccountNumber
+                  FROM Accounts
                   WHERE Id = @accountId;";
 
-            SqlCommand commandCheck = new SqlCommand(sqlCheckAcct, connection);
+            SqlCommand commandCheck = new SqlCommand(sqlCheckAcct, connection, transaction);
             commandCheck.Parameters.AddWithValue("@accountId", account);
             object? checkResult = commandCheck.ExecuteScalar();
             if(checkResult == null)
