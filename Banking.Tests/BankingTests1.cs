@@ -120,12 +120,15 @@ namespace Banking.Tests
             Accounts currentaccount2 = new Accounts("KeAe001", "Current", 1000.00m, customer2.Id);
 
             _bank.AddCustomer(customer1);
+            _bank.AddCustomer(customer2);
             _bank.OpenAccount(currentaccount1);
+            _bank.OpenAccount(currentaccount2);
             _bank.TransferFunds(currentaccount1.Id, currentaccount2.Id, 100.00m, "Gift");
             _bank.TransferFunds(currentaccount2.Id, currentaccount1.Id, 500.00m, "Expense");
 
 
             using SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
 
             const string sqlnewTransactionOutside30Days = @"
                       INSERT INTO Transactions (Id, AccountId, TransactionType, Amount, Reference, CreatedAt)
@@ -142,6 +145,11 @@ namespace Banking.Tests
 
             List<Core.Models.Transaction> result = _bank.GetPast30DaysTransactions(currentaccount1.Id);
 
+            const string sqlNumOfRowsInTransactions = "SELECT COUNT(*) FROM Transactions;";
+            using SqlCommand command1 = new SqlCommand(sqlNumOfRowsInTransactions, connection);
+            int transactionRowCount = Convert.ToInt32(command1.ExecuteScalar());
+
+            Assert.Equal(5, transactionRowCount);
             Assert.Equal(2, result.Count);
         }
 

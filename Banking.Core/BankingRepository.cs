@@ -299,7 +299,7 @@ namespace Banking.Core
 
             const string sql30Days = @"
                          SELECT Id, AccountId, TransactionType, Amount, Reference, CreatedAt
-                         FROM Transaction
+                         FROM Transactions
                          WHERE AccountId = @accountId AND CreatedAt >= @30Days
                          ORDER BY CreatedAt DESC;";
             SqlCommand command = new SqlCommand(sql30Days, connection);
