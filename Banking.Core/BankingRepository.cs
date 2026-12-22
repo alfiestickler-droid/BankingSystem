@@ -323,7 +323,7 @@ namespace Banking.Core
             return result;
         }
 
-        public void GetCustomerFinancialSummary(Guid customer)
+        public CustomerFinancialSummary? GetCustomerFinancialSummary(Guid customerId)
         {
             SqlConnection connection = new SqlConnection(_connectionString);
             connection.Open();
@@ -332,6 +332,7 @@ namespace Banking.Core
                   WITH AccountTotals AS (
                   SELECT CustomerId, SUM(Balance) AS TotalBalance
                   FROM Accounts
+                  WHERE CustomerId = @CustomerId
                   GROUP BY CustomerId
                   ),
 
@@ -341,6 +342,7 @@ namespace Banking.Core
                          SUM(CASE WHEN t.TransactionType IN ('Withdraw', 'TransferOut') THEN t.Amount ELSE 0 END) AS TotalOutgoing
                          FROM Accounts a
                          INNER JOIN Transactions t ON a.Id = t.AccountId
+                         WHERE a.CustomerId = @CustomerId
                          GROUP BY a.CustomerId
                   )
                   SELECT c.FullName AS CustomerName,
@@ -350,7 +352,23 @@ namespace Banking.Core
                   FROM Customers c
                   LEFT JOIN AccountTotals at ON c.Id = at.CustomerId
                   LEFT JOIN TransactionTotals tt ON c.Id = tt.CustomerId
-                  ORDER BY c.FullName;";
+                  WHERE c.Id = @CustomerId;";
+            SqlCommand command = new SqlCommand(sqlCustomerSummary, connection);
+            command.Parameters.AddWithValue("@CustomerId", customerId);
+
+            SqlDataReader reader = command.ExecuteReader();
+
+            if(reader.Read())
+            {
+                return new CustomerFinancialSummary
+                {
+                    CustomerName = reader.GetString(0),
+                    TotalIncome = reader.GetDecimal(1),
+                    TotalOutgoing = reader.GetDecimal(2),
+                    TotalBalance = reader.GetDecimal(3)
+                };
+            }
+            return null;
         }
 
         public bool CheckAccountExsists(Guid account, SqlConnection connection, SqlTransaction? transaction = null)

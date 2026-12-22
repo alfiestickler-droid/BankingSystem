@@ -153,6 +153,34 @@ namespace Banking.Tests
             Assert.Equal(2, result.Count);
         }
 
+        [Fact]
+        public void GetCustomerFinancialSummary()
+        {
+            Customer customer1 = new Customer("Kevin Jimanez", "kjim25@gmail.com");
+            Customer customer2 = new Customer("Kaine Applegate", "kapp84@gmail.com");
+            Accounts currentaccount1 = new Accounts("KnJz001", "Current", 2000.00m, customer1.Id);
+            Accounts currentaccount2 = new Accounts("KeAe001", "Current", 1000.00m, customer2.Id);
+
+            _bank.AddCustomer(customer1);
+            _bank.AddCustomer(customer2);
+            _bank.OpenAccount(currentaccount1);
+            _bank.OpenAccount(currentaccount2);
+
+            _bank.TransferFunds(currentaccount1.Id, currentaccount2.Id, 100.00m, "Gift");
+            _bank.TransferFunds(currentaccount2.Id, currentaccount1.Id, 500.00m, "Expense");
+            _bank.TransferFunds(currentaccount1.Id, currentaccount2.Id, 800.00m, "Gift");
+            _bank.TransferFunds(currentaccount2.Id, currentaccount1.Id, 300.00m, "Expense");
+            _bank.TransferFunds(currentaccount1.Id, currentaccount2.Id, 500.00m, "Gift");
+            _bank.TransferFunds(currentaccount2.Id, currentaccount1.Id, 200.00m, "Expense");
+
+            CustomerFinancialSummary result = _bank.GetCustomerFinancialSummary(customer1.Id);
+
+            Assert.Equal("Kevin Jimanez", result.CustomerName);
+            Assert.Equal(1000.00m, result.TotalIncome);
+            Assert.Equal(1400.00m, result.TotalOutgoing);
+            Assert.Equal(1600.00m, result.TotalBalance);
+        }
+
         private void CreateTestDatabaseAndTables()
         {
             const string masterConnection = "Server=(localdb)\\mssqllocaldb;Database=master;Trusted_Connection=True;TrustServerCertificate=True;";
