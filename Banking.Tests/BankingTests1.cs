@@ -197,6 +197,22 @@ namespace Banking.Tests
             Assert.Equal(2256.65m, account.Balance);
         }
 
+        [Fact]
+        public void WithdrawFromAccount()
+        {
+            Customer customer1 = new Customer("Kevin Jimanez", "kjim25@gmail.com");
+            Accounts currentaccount1 = new Accounts("KnJz001", "Current", 2000.00m, customer1.Id);
+
+            _bank.AddCustomer(customer1);
+            _bank.OpenAccount(currentaccount1);
+
+            _bank.Withdraw(currentaccount1.Id, 256.65m);
+
+            Accounts account = _bank.SearchAccountByNumber("KnJz001");
+
+            Assert.Equal(1743.35m, account.Balance);
+        }
+
         private void CreateTestDatabaseAndTables()
         {
             const string masterConnection = "Server=(localdb)\\mssqllocaldb;Database=master;Trusted_Connection=True;TrustServerCertificate=True;";

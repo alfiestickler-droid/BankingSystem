@@ -204,6 +204,31 @@ namespace Banking.Core
             command.ExecuteNonQuery();
         }
 
+        public void Withdraw(Guid account, decimal amount)
+        {
+            if (amount <= 0)
+                throw new ArgumentOutOfRangeException(nameof(amount), "Transfer amount must be greater than zero.");
+
+            SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            bool checkAccount = CheckAccountExsists(account, connection);
+            if (!checkAccount)
+            {
+                throw new ArgumentException($"Could not find account {account}");
+            }
+
+            const string sqlWithdraw = @"
+                  UPDATE Accounts
+                  SET Balance = Balance - @amount
+                  WHERE Id = @accountId;";
+
+            SqlCommand command = new SqlCommand(sqlWithdraw, connection);
+            command.Parameters.AddWithValue("@amount", amount);
+            command.Parameters.AddWithValue("@accountId", account);
+            command.ExecuteNonQuery();
+        }
+
         public void TransferFunds(Guid fromAcctId, Guid toAcctId, decimal amount, string reference)
         {
             if (amount <= 0)
