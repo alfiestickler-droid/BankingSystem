@@ -147,9 +147,9 @@ namespace Banking.Core
             return searchResults;
         }
 
-        public List<Accounts> SearchAccountByNumber(string number)
+        public Accounts SearchAccountByNumber(string number)
         {
-            List<Accounts> searchResults = new List<Accounts>();
+            Accounts searchResult = new Accounts();
 
             SqlConnection connection = new SqlConnection(_connectionString);
             connection.Open();
@@ -167,7 +167,7 @@ namespace Banking.Core
 
             while (reader.Read())
             {
-                searchResults.Add(new Accounts
+                searchResult = (new Accounts
                 {
                     Id= reader.GetGuid(0),
                     AccountNumber = reader.GetString(1),
@@ -176,7 +176,7 @@ namespace Banking.Core
                     CustomerId = reader.GetGuid(4)
                 });
             }
-            return searchResults;
+            return searchResult;
         }
 
         public void Deposit(Guid account, decimal amount)
@@ -196,7 +196,7 @@ namespace Banking.Core
             const string sqlDeposit = @"
                   UPDATE Accounts
                   SET Balance = Balance + @amount
-                  WHERE AccountId = @accountId;";
+                  WHERE Id = @accountId;";
 
             using SqlCommand command = new SqlCommand(sqlDeposit, connection);
             command.Parameters.AddWithValue("@amount", amount);

@@ -51,11 +51,11 @@ namespace Banking.Tests
             _bank.OpenAccount(savingaccount);
 
             List<Accounts> byType = _bank.SearchAccountsByType("Current");
-            List<Accounts> byNumber = _bank.SearchAccountByNumber("KnJz001");
+            Accounts byNumber = _bank.SearchAccountByNumber("KnJz001");
             List<Accounts> byId = _bank.SearchAccountByCustomerId(customer.Id);
 
             Assert.Equal("KnJz001", byType[0].AccountNumber);
-            Assert.Equal(1243.54m, byNumber[0].Balance);
+            Assert.Equal(1243.54m, byNumber.Balance);
             Assert.Equal("KnJz001", byId[0].AccountNumber);
             Assert.Equal("KnJz002", byId[1].AccountNumber);
         }
@@ -74,8 +74,8 @@ namespace Banking.Tests
             _bank.OpenAccount(currentaccount2);
 
             _bank.TransferFunds(currentaccount1.Id, currentaccount2.Id, 100.00m, "Gift");
-            Accounts fromAcct = _bank.SearchAccountByNumber("KnJz001")[0];
-            Accounts toAcct = _bank.SearchAccountByNumber("KeAe001")[0];
+            Accounts fromAcct = _bank.SearchAccountByNumber("KnJz001");
+            Accounts toAcct = _bank.SearchAccountByNumber("KeAe001");
 
 
             Assert.Equal(1900.00m, fromAcct.Balance);
@@ -192,7 +192,9 @@ namespace Banking.Tests
 
             _bank.Deposit(currentaccount1.Id, 256.65m);
 
-            Assert.Equal(2256.65m, currentaccount1.Balance);
+            Accounts account = _bank.SearchAccountByNumber("KnJz001");
+
+            Assert.Equal(2256.65m, account.Balance);
         }
 
         private void CreateTestDatabaseAndTables()
