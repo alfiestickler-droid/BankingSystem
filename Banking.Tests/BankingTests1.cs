@@ -143,7 +143,7 @@ namespace Banking.Tests
             command.Parameters.AddWithValue("@CreatedAt", DateTime.UtcNow.AddDays(-40));
             command.ExecuteNonQuery();
 
-            List<Core.Models.Transaction> result = _bank.GetPast30DaysTransactions(currentaccount1.Id);
+            List<Core.Models.TransactionM> result = _bank.GetPast30DaysTransactions(currentaccount1.Id);
 
             const string sqlNumOfRowsInTransactions = "SELECT COUNT(*) FROM Transactions;";
             using SqlCommand command1 = new SqlCommand(sqlNumOfRowsInTransactions, connection);
@@ -179,6 +179,20 @@ namespace Banking.Tests
             Assert.Equal(1000.00m, result.TotalIncome);
             Assert.Equal(1400.00m, result.TotalOutgoing);
             Assert.Equal(1600.00m, result.TotalBalance);
+        }
+
+        [Fact]
+        public void DepositIntoAccount()
+        {
+            Customer customer1 = new Customer("Kevin Jimanez", "kjim25@gmail.com");
+            Accounts currentaccount1 = new Accounts("KnJz001", "Current", 2000.00m, customer1.Id);
+
+            _bank.AddCustomer(customer1);
+            _bank.OpenAccount(currentaccount1);
+
+            _bank.Deposit(currentaccount1.Id, 256.65m);
+
+            Assert.Equal(2256.65m, currentaccount1.Balance);
         }
 
         private void CreateTestDatabaseAndTables()
@@ -230,6 +244,7 @@ namespace Banking.Tests
                 commandTables.ExecuteNonQuery();
             }
         }
+
 
         public void Dispose()
         {

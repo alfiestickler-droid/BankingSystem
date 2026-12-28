@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Banking.Core.Models
 {
-    public class Transaction
+    public class TransactionM
     {
         public Guid Id { get; set; } = Guid.NewGuid();
         public Guid AccountId { get; set; }
@@ -13,9 +13,9 @@ namespace Banking.Core.Models
         public string Reference { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
 
-        public Transaction() { }
+        public TransactionM() { }
 
-        public Transaction(Guid accountId, string transactionType, decimal amount, string reference, DateTime? createdAt = null)
+        public TransactionM(Guid accountId, string transactionType, decimal amount, string reference, DateTime? createdAt = null)
         {
             AccountId = accountId;
             TransactionType = transactionType;

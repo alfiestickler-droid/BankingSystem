@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Transactions;
 using System.Windows.Markup;
 
 namespace Banking.Core
@@ -178,6 +179,31 @@ namespace Banking.Core
             return searchResults;
         }
 
+        public void Deposit(Guid account, decimal amount)
+        {
+            if (amount <= 0)
+                throw new ArgumentOutOfRangeException(nameof(amount), "Transfer amount must be greater than zero.");
+
+            using SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            bool accountCheck = CheckAccountExsists(account, connection);
+            if (!accountCheck)
+            {
+                throw new ArgumentException($"Account {account} does not exist.");
+            }
+
+            const string sqlDeposit = @"
+                  UPDATE Accounts
+                  SET Balance = Balance + @amount
+                  WHERE AccountId = @accountId;";
+
+            using SqlCommand command = new SqlCommand(sqlDeposit, connection);
+            command.Parameters.AddWithValue("@amount", amount);
+            command.Parameters.AddWithValue("@accountId", account);
+            command.ExecuteNonQuery();
+        }
+
         public void TransferFunds(Guid fromAcctId, Guid toAcctId, decimal amount, string reference)
         {
             if (amount <= 0)
@@ -245,8 +271,8 @@ namespace Banking.Core
                 amountParameter2.Value = amount;
                 commandIn.ExecuteNonQuery();
 
-                Transaction transferOut = new Transaction(fromAcctId, "Transfer Out", amount, reference);
-                Transaction transferIn = new Transaction(toAcctId, "Transfer In", amount, reference);
+                TransactionM transferOut = new TransactionM(fromAcctId, "Transfer Out", amount, reference);
+                TransactionM transferIn = new TransactionM(toAcctId, "Transfer In", amount, reference);
 
                 const string sqlTransferOutData = @"
                       INSERT INTO Transactions (Id, AccountId, TransactionType, Amount, Reference, CreatedAt)
@@ -283,10 +309,10 @@ namespace Banking.Core
             }
         }
 
-        public List<Transaction> GetPast30DaysTransactions(Guid accountId)
+        public List<TransactionM> GetPast30DaysTransactions(Guid accountId)
         {
 
-            List<Transaction> result = new List<Transaction>();
+            List<TransactionM> result = new List<TransactionM>();
 
             SqlConnection connection = new SqlConnection(_connectionString);
             connection.Open();
@@ -310,7 +336,7 @@ namespace Banking.Core
 
             while(reader.Read())
             {
-                result.Add(new Transaction
+                result.Add(new TransactionM
                 {
                     Id = reader.GetGuid(0),
                     AccountId = reader.GetGuid(1),
