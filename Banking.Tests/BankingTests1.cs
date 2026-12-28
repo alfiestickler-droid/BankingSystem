@@ -190,7 +190,7 @@ namespace Banking.Tests
             _bank.AddCustomer(customer1);
             _bank.OpenAccount(currentaccount1);
 
-            _bank.Deposit(currentaccount1.Id, 256.65m);
+            _bank.Deposit(currentaccount1.Id, 256.65m, "Gift");
 
             Accounts account = _bank.SearchAccountByNumber("KnJz001");
 
@@ -206,7 +206,7 @@ namespace Banking.Tests
             _bank.AddCustomer(customer1);
             _bank.OpenAccount(currentaccount1);
 
-            _bank.Withdraw(currentaccount1.Id, 256.65m);
+            _bank.Withdraw(currentaccount1.Id, 256.65m, "Gift");
 
             Accounts account = _bank.SearchAccountByNumber("KnJz001");
 
@@ -222,7 +222,7 @@ namespace Banking.Tests
             _bank.AddCustomer(customer1);
             _bank.OpenAccount(currentaccount1);
 
-            Assert.Throws<ArgumentOutOfRangeException>(()  => _bank.Deposit(currentaccount1.Id, -256.65m));
+            Assert.Throws<ArgumentOutOfRangeException>(()  => _bank.Deposit(currentaccount1.Id, -256.65m, "Gift"));
         }
 
         private void CreateTestDatabaseAndTables()
