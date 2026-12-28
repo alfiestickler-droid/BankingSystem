@@ -213,6 +213,18 @@ namespace Banking.Tests
             Assert.Equal(1743.35m, account.Balance);
         }
 
+        [Fact]
+        public void DepositToAccount_Fail_AmountBelowZero()
+        {
+            Customer customer1 = new Customer("Kevin Jimanez", "kjim25@gmail.com");
+            Accounts currentaccount1 = new Accounts("KnJz001", "Current", 2000.00m, customer1.Id);
+
+            _bank.AddCustomer(customer1);
+            _bank.OpenAccount(currentaccount1);
+
+            Assert.Throws<ArgumentOutOfRangeException>(()  => _bank.Deposit(currentaccount1.Id, -256.65m));
+        }
+
         private void CreateTestDatabaseAndTables()
         {
             const string masterConnection = "Server=(localdb)\\mssqllocaldb;Database=master;Trusted_Connection=True;TrustServerCertificate=True;";
